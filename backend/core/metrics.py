@@ -6,7 +6,7 @@
 - Docstrings: 1.5
 - Coverage: 2.0
 - Duplicates: 1.0
-- Readability: 1.5
+- Readability: 0.5
 
 Формула итоговой оценки: Σ(score_i × weight_i) / 10.0
 """
@@ -299,7 +299,7 @@ def analyze_duplicates(code: str) -> Dict[str, float]:
 
 def analyze_readability(code: str) -> Dict[str, float]:
     """
-    Метрика 6: Читаемость (длина строк + TODO) (ВЕС: 1.5).
+    Метрика 6: Читаемость (длина строк + TODO) (ВЕС: 0.5).
 
     Проверки:
         - строки > 88 символов (PEP8).
@@ -314,7 +314,7 @@ def analyze_readability(code: str) -> Dict[str, float]:
             - score: оценка 0–10.
             - long_lines: количество строк > 88 символов.
             - todos: число TODO/FIXME.
-            - weight: 1.5.
+            - weight: 0.5.
 
     Логи:
         📖 Читаемость: 2 длинных, 1 TODO → 9.1/10.
@@ -331,7 +331,7 @@ def analyze_readability(code: str) -> Dict[str, float]:
         "score": score,
         "long_lines": long_lines,
         "todos": todos,
-        "weight": 1.5,
+        "weight": 0.5,
     }
 
 
