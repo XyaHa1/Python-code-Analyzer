@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Отчет анализа кода #{{ report_id }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .header { text-align: center; color: #4facfe; }
+    .score { font-size: 4em; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; }
+    .metric-good { color: #28a745; }
+    .metric-warning { color: #ffc107; }
+    .metric-bad { color: #dc3545; }
+  </style>
+</head>
+<body>
+<div class="header">
+  <h1>📊 Отчет анализа кода</h1>
+  <p>ID: {{ report_id }} | Дата: {{ timestamp }}</p>
+  <div class="score">{{ "%.1f"|format(final_score) }}/10</div>
+</div>
+
+<table>
+  <tr>
+    <th>Метрика</th>
+    <th>Оценка</th>
+    <th>Вес</th>
+    <th>Детали</th>
+  </tr>
+  {% for metric in metrics %}
+  <tr>
+    <td>{{ metric_name(metric) }}</td>
+    <td class="{{ score_class(metric.score) }}">{{ "%.1f"|format(metric.score) }}</td>
+    <td>{{ metric.weight }}</td>
+    <td>{{ metric_details(metric) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</body>
+</html>

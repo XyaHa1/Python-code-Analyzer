@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';">
+    <title>Code Quality Assessment Tool</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🐍 Code Quality Assessment</h1>
+        <p>6 метрик: PEP8 • Сложность • Тесты • Документация</p>
+    </header>
+
+    <div class="upload-section">
+        <div class="form-group">
+            <label for="codeInput">Прямой код Python:</label>
+            <textarea id="codeInput" placeholder="def hello(name):\n    '''Документация'''\n    if name:\n        print(f'Hello {{name}}')\n    return True"></textarea>
+        </div>
+
+        <div class="or-divider">ИЛИ</div>
+
+        <div class="form-group">
+            <label for="zipInput">ZIP архив с проектом:</label>
+            <input type="file" id="zipInput" accept=".zip" maxlength="10">
+        </div>
+
+        <button id="analyzeBtn" class="analyze-btn">🚀 АНАЛИЗИРОВАТЬ КОД</button>
+    </div>
+
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>🧠 Анализируем по 6 метрикам...</p>
+    </div>
+
+    <div id="result" class="result hidden">
+        <div class="score-header">
+            <h2 id="finalScore">0.0</h2>
+            <span class="score-label">/ 10</span>
+        </div>
+
+        <canvas id="metricsChart"></canvas>
+
+        <div class="metrics-grid" id="metricsList"></div>
+
+        <div class="report-section">
+            <p><strong>🆔 ID отчета:</strong> <span id="reportId">-</span></p>
+            <a id="reportLink" href="#" class="report-link" target="_blank">📥 Получить JSON отчет</a>
+        </div>
+    </div>
+
+    <div id="error" class="error hidden"></div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
