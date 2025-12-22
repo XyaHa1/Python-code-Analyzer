@@ -41,7 +41,9 @@ def _run_flake8_on_string(code_string: str) -> int:
         FileNotFoundError: flake8 не установлен.
         TimeoutError: flake8 завис (>10с).
     """
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode="w",
+                                     suffix=".py",
+                                     delete=False) as f:
         f.write(code_string)
         temp_filename = f.name
 
@@ -83,10 +85,10 @@ def analyze_pep8(code: str) -> Dict[str, float]:
     try:
         issues_count = _run_flake8_on_string(code)
         score = max(0.0, 10.0 - issues_count * 0.5)
-        logger.info(f"🟡 PEP8 (flake8): {issues_count} проблем → {score:.1f}/10")
+        logger.info(f"🟡PEP8 (flake8): {issues_count} проблем → {score:.1f}/10")
         return {"score": score, "issues": issues_count, "weight": 3.0}
     except FileNotFoundError:
-        logger.error("🔴 PEP8: flake8 не найден")
+        logger.error("🔴PEP8: flake8 не найден")
         # flake8 нет → считаем, что метрику посчитать не удалось, score = 0
         return {"score": 0.0, "issues": 0, "weight": 3.0}
     except Exception as e:
@@ -197,6 +199,7 @@ def analyze_docstrings(code: str) -> Dict[str, float]:
         logger.warning(f"🔴 Docstring: ошибка - {e}")
         return {"score": 0.0, "docs": 0, "funcs": 0, "weight": 1.5}
 
+
 def analyze_duplicates(code: str) -> Dict[str, float]:
     """
     Метрика 5: Дубликаты (3+ одинаковые строки подряд) (ВЕС: 1.0).
@@ -220,8 +223,7 @@ def analyze_duplicates(code: str) -> Dict[str, float]:
     """
     lines = [line.strip() for line in code.split("\n") if line.strip()]
     duplicates = sum(
-        1
-        for i in range(len(lines) - 2)
+        1 for i in range(len(lines) - 2)
         if lines[i] == lines[i + 1] == lines[i + 2]
     )
     score = max(0.0, 10.0 - duplicates * 2.0)
@@ -256,15 +258,15 @@ def analyze_readability(code: str) -> Dict[str, float]:
     todo_pattern = re.compile(r"\b(TODO|FIXME)\b", re.IGNORECASE)
     todos = sum(1 for line in lines if todo_pattern.search(line))
     score = max(0.0, 10.0 - (long_lines * 0.3) - (todos * 0.2))
-    logger.info(
-        f"📖 Читаемость: {long_lines} длинных, {todos} TODO → {score:.1f}/10"
-    )
+    logger.info(f"📖Читаемость: {long_lines} длинных, "
+                f"{todos} TODO → {score:.1f}/10")
     return {
         "score": score,
         "long_lines": long_lines,
         "todos": todos,
         "weight": 0.5,
     }
+
 
 def analyze_coverage(code_dir: str = ".") -> Dict[str, float]:
     """
@@ -357,7 +359,7 @@ def analyze_all(code: str, code_dir: str = ".") -> Dict[str, Any]:
     total_weight = sum(m["weight"] for m in metrics)
     final_score = round(total_score / total_weight, 2) if total_weight else 0.0
 
-    logger.success(f"🎯 Финальная оценка: {final_score}/10 (вес={total_weight})")
+    logger.success(f"🎯Финальная оценка: {final_score}/10 (вес={total_weight})")
     return {
         "final_score": final_score,
         "metrics": metrics,

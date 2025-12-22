@@ -1,16 +1,22 @@
 """Цветное продакшен-логгирование через loguru."""
+
 from loguru import logger
 from pathlib import Path
 import sys
 import os
+
 
 def init_logger() -> None:
     """Инициализация цветного логгера."""
     logger.add(
         sys.stdout,  # ✅ Работает!
         colorize=True,
-        format="<green>{time:HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>",
-        level="DEBUG" if os.getenv("DEBUG", "0") == "1" else "INFO"
+        format="<green>{time:HH:mm:ss}</green> "
+               "| <level>{level: <8}</level> "
+               "| <cyan>{name}</cyan>:<cyan>{function}"
+               "</cyan>:<cyan>{line}</cyan> "
+               "- <level>{message}</level>",
+        level="DEBUG" if os.getenv("DEBUG", "0") == "1" else "INFO",
     )
 
     # Файл логов
@@ -23,7 +29,7 @@ def init_logger() -> None:
         retention="7 days",
         level="INFO",
         colorize=False,
-        format="{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}\n{extra}"
+        format="{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}\n{extra}",
     )
 
     logger.info("📝 Логгер инициализирован")

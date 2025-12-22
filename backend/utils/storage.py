@@ -1,4 +1,5 @@
 """Хранение отчетов в JSON файлах."""
+
 import json
 import uuid
 from pathlib import Path
@@ -7,6 +8,7 @@ from loguru import logger
 
 REPORTS_DIR = Path("artifacts") / "reports"
 REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
 
 def save_report(result: Dict[str, Any]) -> str:
     """Сохраняет отчет, возвращает ID."""
@@ -18,6 +20,7 @@ def save_report(result: Dict[str, Any]) -> str:
 
     logger.info(f"💾 Отчет сохранен: {report_id}")
     return report_id
+
 
 def load_report(report_id: str) -> Dict[str, Any]:
     """Загружает отчет по ID."""

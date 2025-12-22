@@ -30,7 +30,7 @@ app = FastAPI(
         "Duplicates(1.0) + Readability(1.5) = 10.0"
     ),
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
 )
 
 # 🌐 CORS (frontend + Swagger UI)
@@ -47,6 +47,7 @@ app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
 
 # ✅ API РОУТЫ
 app.include_router(router)
+
 
 # 🏠 ГЛАВНАЯ СТРАНИЦА (SPA)
 @app.get("/", response_class=HTMLResponse)
@@ -65,10 +66,12 @@ async def index():
             content="""
             <h1>🚧 Frontend не настроен</h1>
             <p>Создайте <code>frontend/static/index.html</code></p>
-            <p>API доступно: <a href="/docs">/docs</a> | <a href="/health">/health</a></p>
+            <p>API доступно: <a href="/docs">/docs</a>
+            | <a href="/health">/health</a></p>
             """,
-            status_code=503
+            status_code=503,
         )
+
 
 # ❤️ HEALTH CHECK (Kubernetes/Docker)
 @app.get("/health", tags=["health"])
@@ -79,8 +82,9 @@ async def health():
         "version": "1.0.0",
         "metrics_count": 6,
         "endpoints": ["/api/assess", "/api/reports/{id}"],
-        "timestamp": "ok"
+        "timestamp": "ok",
     }
+
 
 # 📈 СТАТИСТИКА (artifacts/)
 @app.get("/stats", tags=["monitoring"])
@@ -104,7 +108,7 @@ async def stats():
             "logs_files": logs,
             "metrics_count": 6,
             "total_weight": 10.0,
-            "status": "active"
+            "status": "active",
         }
     except Exception:
         return {
@@ -112,5 +116,5 @@ async def stats():
             "logs_files": 0,
             "metrics_count": 6,
             "total_weight": 10.0,
-            "status": "ready"
+            "status": "ready",
         }

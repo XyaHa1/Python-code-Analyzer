@@ -12,7 +12,8 @@ def run_tests_with_coverage(code_dir: str) -> Optional[int]:
     2. Возвращает код выхода pytest (0 если всё ок, >0 если упали тесты).
        Даже если тесты упали, .coverage всё равно пригодится для метрики.
 
-    Если coverage или pytest не найдены, пишет предупреждение и возвращает None.
+    Если coverage или pytest не найдены,
+    пишет предупреждение и возвращает None.
     """
     workdir = Path(code_dir)
     try:
@@ -24,7 +25,7 @@ def run_tests_with_coverage(code_dir: str) -> Optional[int]:
             text=True,
             timeout=300,  # 5 минут на тесты
         )
-        logger.info(f"✅ coverage+pytest завершились с кодом {result.returncode}")
+        logger.info(f"coverage+pytest завершились с кодом {result.returncode}")
         if result.stdout:
             logger.debug(result.stdout)
         if result.stderr:

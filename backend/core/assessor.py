@@ -1,7 +1,9 @@
 """Главный анализатор - собирает все метрики."""
+
 from loguru import logger
 from .metrics import analyze_all
 from typing import Dict
+
 
 class CodeAssessor:
     """Простой анализатор кода."""

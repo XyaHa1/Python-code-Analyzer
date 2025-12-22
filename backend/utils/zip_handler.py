@@ -1,4 +1,5 @@
 """Обработка ZIP архивов с кодом."""
+
 import zipfile
 import tempfile
 from pathlib import Path
@@ -10,7 +11,9 @@ from loguru import logger
 from backend.utils.test_runner import run_tests_with_coverage
 
 
-def extract_zip_to_temp(zip_file, max_files: int = 1000, max_depth: int = 5, max_size_mb: int = 50) -> str:
+def extract_zip_to_temp(
+    zip_file, max_files: int = 1000, max_depth: int = 5, max_size_mb: int = 50
+) -> str:
     """
     БЕЗОПАСНО распаковывает ZIP с лимитами против бомб.
 
@@ -39,11 +42,14 @@ def extract_zip_to_temp(zip_file, max_files: int = 1000, max_depth: int = 5, max
                 # 2. Глубина вложенности
                 depth = info.filename.count("/")
                 if depth > max_depth:
-                    logger.warning(f"🚫 Слишком глубокая вложенность: {info.filename} (глубина {depth})")
+                    logger.warning(
+                        f"🚫 Слишком глубокая вложенность: "
+                        f"{info.filename} (глубина {depth})"
+                    )
                     continue
 
                 # 3. Только .py файлы (или тестовые)
-                if not info.filename.endswith(('.py', '/')):
+                if not info.filename.endswith((".py", "/")):
                     logger.debug(f"⏭️ Пропуск не-Python: {info.filename}")
                     continue
 
@@ -56,7 +62,10 @@ def extract_zip_to_temp(zip_file, max_files: int = 1000, max_depth: int = 5, max
 
                 # 5. Общий лимит размера
                 if total_size > max_size_mb * 1024 * 1024:
-                    raise ValueError(f"ZIP слишком большой: {total_size / 1024 / 1024:.1f}MB")
+                    raise ValueError(
+                        f"ZIP слишком большой: "
+                        f"{total_size / 1024 / 1024:.1f}MB"
+                    )
 
                 # 6. Безопасное извлечение одного файла
                 safe_path = Path(temp_dir) / info.filename
@@ -65,7 +74,8 @@ def extract_zip_to_temp(zip_file, max_files: int = 1000, max_depth: int = 5, max
                 extracted_count += 1
 
                 if extracted_count > max_files:
-                    raise ValueError(f"Слишком много файлов: {extracted_count}")
+                    raise ValueError(
+                        f"Слишком много файлов: {extracted_count}")
 
         py_files = list(Path(temp_dir).rglob("*.py"))
         logger.info(f"📦 Безопасно распаковано: {len(py_files)} .py файлов")
@@ -78,17 +88,17 @@ def extract_zip_to_temp(zip_file, max_files: int = 1000, max_depth: int = 5, max
         raise ValueError(f"Ошибка распаковки: {e}")
 
 
-
 def read_main_py(temp_dir: str) -> Optional[str]:
     """
     Читает main.py или первый .py файл.
 
-    Используется как «основной» код для статического анализа (PEP8, сложность и т.п.).
+    Используется как «основной» код для
+    статического анализа (PEP8, сложность и т.п.).
     """
     paths: List[Path] = [
         Path(temp_dir) / "main.py",
         next(Path(temp_dir).rglob("*.py"), None),
-        ]
+    ]
 
     for path in paths:
         if path and path.exists():
@@ -131,11 +141,13 @@ def prepare_project_for_analysis(zip_file) -> Tuple[str, str, Optional[int]]:
         (temp_dir, code, tests_exit_code)
         - temp_dir: путь к распакованному проекту (для analyze_coverage)
         - code: конкатенация всего .py-кода (для analyze_all)
-        - tests_exit_code: код возврата pytest (0 — тесты прошли, None — не запускались)
+        - tests_exit_code: код возврата pytest
+        (0 — тесты прошли, None— не запускались)
     """
     temp_dir = extract_zip_to_temp(zip_file)
 
-    # Запускаем тесты под coverage (если coverage/pytest нет — вернётся None, .coverage не появится)
+    # Запускаем тесты под coverage
+    # (если coverage/pytest нет — вернётся None, .coverage не появится)
     tests_exit_code = run_tests_with_coverage(temp_dir)
 
     # Собираем весь код
