@@ -33,13 +33,13 @@ def g():
 
 
 def test_docs_no_docstrings():
-    code = '''
+    code = """
 def f():
     return 1
 
 def g():
     return 2
-'''
+"""
     result = analyze_docstrings(code)
     assert result["funcs"] == 2
     assert result["docs"] == 0

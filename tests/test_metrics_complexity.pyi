@@ -1,12 +1,10 @@
 from backend.core.metrics import analyze_complexity
 
-
 def test_complexity_single_return():
     code = "def f(x):\n    return x\n"
     result = analyze_complexity(code)
     assert result["max_cc"] == 1
     assert result["score"] == 10
-
 
 def test_complexity_if_else():
     code = """
@@ -19,7 +17,6 @@ def f(x):
     result = analyze_complexity(code)
     assert result["max_cc"] > 1
 
-
 def test_complexity_nested_ifs():
     code = """
 def f(x):
@@ -30,7 +27,6 @@ def f(x):
 """
     result = analyze_complexity(code)
     assert result["max_cc"] >= 3
-
 
 def test_complexity_loops_and_if():
     code = """
@@ -44,7 +40,6 @@ def f(xs):
     result = analyze_complexity(code)
     assert result["max_cc"] >= 3
 
-
 def test_complexity_bool_operations():
     code = """
 def f(x, y, z):
@@ -54,7 +49,6 @@ def f(x, y, z):
 """
     result = analyze_complexity(code)
     assert result["max_cc"] > 1
-
 
 def test_complexity_try_except():
     code = """
@@ -66,7 +60,6 @@ def f(x):
 """
     result = analyze_complexity(code)
     assert result["max_cc"] > 1
-
 
 def test_complexity_multiple_functions_max_used():
     code = """
@@ -85,13 +78,11 @@ def b(x):
     result = analyze_complexity(code)
     assert result["max_cc"] >= 4
 
-
 def test_complexity_no_functions():
     code = "x = 1\nif x: x += 1\n"
     result = analyze_complexity(code)
     assert result["max_cc"] == 1
     assert result["score"] == 10
-
 
 def test_complexity_high_value_penalized():
     # искусственно сложная функция
@@ -100,7 +91,6 @@ def test_complexity_high_value_penalized():
     result = analyze_complexity(code)
     assert result["max_cc"] > 10
     assert result["score"] < 10
-
 
 def test_complexity_syntax_error_zero_score():
     code = "def f(:\n    pass\n"

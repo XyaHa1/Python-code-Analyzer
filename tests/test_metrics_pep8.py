@@ -28,7 +28,7 @@ def test_pep8_long_line_and_spaces():
 
 
 def test_pep8_multiple_issues_not_negative():
-    code = ("a=1\n" * 50)
+    code = "a=1\n" * 50
     result = analyze_pep8(code)
     assert 0 <= result["score"] <= 10
 
