@@ -1,0 +1,13 @@
+name: Lint & Style
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install flake8 black pylint
+      - run: flake8 backend/ tests/
+      - run: black --check backend/ tests/
+      - run: pylint backend/ tests/
