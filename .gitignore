@@ -1,0 +1,113 @@
+# ===========================
+# ОС: macOS и Windows
+# ===========================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+__MACOSX
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.ini
+
+# ===========================
+# Python
+# ===========================
+
+# Байт-код
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Виртуальные окружения
+venv/
+ENV/
+env/
+.venv
+.env
+
+# Зависимости
+*.egg-info/
+.dist-info/
+build/
+dist/
+*.egg
+.eggs/
+
+# Локальные конфиги
+.env
+.env.local
+.env.*.local
+
+# ===========================
+# IDE / Редакторы
+# ===========================
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+
+# ===========================
+# Базы данных и данные
+# ===========================
+
+# SQLite (если не хотите коммитить тестовые БД)
+*.sqlite3
+*.db
+
+# Однако! Если вы хотите коммитить БД — закомментируйте строку выше.
+# В нашем случае: db/search_profiles.sqlite3 — НЕ коммитится.
+
+# ===========================
+# Прочее
+# ===========================
+
+# Логи
+*.log
+
+# Тесты и покрытие
+.coverage
+htmlcov/
+.pytest_cache/
+.hypothesis/
+
+# Jupyter
+.ipynb_checkpoints
+
+# Мусор
+*.bak
+*.tmp
+*~
+/shelf/
+/workspace.xml
