@@ -63,8 +63,7 @@ def extract_zip_to_temp(
                 # 5. Общий лимит размера
                 if total_size > max_size_mb * 1024 * 1024:
                     raise ValueError(
-                        f"ZIP слишком большой: "
-                        f"{total_size / 1024 / 1024:.1f}MB"
+                        f"ZIP слишком большой: " f"{total_size / 1024 / 1024:.1f}MB"
                     )
 
                 # 6. Безопасное извлечение одного файла
@@ -74,8 +73,7 @@ def extract_zip_to_temp(
                 extracted_count += 1
 
                 if extracted_count > max_files:
-                    raise ValueError(
-                        f"Слишком много файлов: {extracted_count}")
+                    raise ValueError(f"Слишком много файлов: {extracted_count}")
 
         py_files = list(Path(temp_dir).rglob("*.py"))
         logger.info(f"📦 Безопасно распаковано: {len(py_files)} .py файлов")

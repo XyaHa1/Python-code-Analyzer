@@ -48,9 +48,9 @@ async def assess_code(
 
         if zip_file:
             # Новый путь: полноценная подготовка проекта
-            (temp_dir,
-             code_to_analyze,
-             tests_exit_code) = prepare_project_for_analysis(zip_file)
+            (temp_dir, code_to_analyze, tests_exit_code) = prepare_project_for_analysis(
+                zip_file
+            )
             if not code_to_analyze:
                 raise HTTPException(400, "Код не найден в ZIP или пустой")
             logger.info(f"📦 ZIP: анализируем проект в {temp_dir}")
@@ -63,16 +63,15 @@ async def assess_code(
             raise HTTPException(400, "Код не найден или пустой")
 
         # Анализ (coverage учитывается через analyze_coverage(temp_dir))
-        result = (assessor.assess
-                  (code_to_analyze, temp_dir if temp_dir else "."))
+        result = assessor.assess(code_to_analyze, temp_dir if temp_dir else ".")
         # При желании можно добавить статус тестов в результат:
         # result["tests_exit_code"] = tests_exit_code
 
         report_id = save_report(result)
 
-        logger.success(f"/assess: "
-                       f"{result['final_score']}/10, "
-                       f"report_id={report_id}")
+        logger.success(
+            f"/assess: " f"{result['final_score']}/10, " f"report_id={report_id}"
+        )
         return {
             "success": True,
             "data": result,

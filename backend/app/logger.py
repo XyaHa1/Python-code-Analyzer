@@ -12,10 +12,10 @@ def init_logger() -> None:
         sys.stdout,  # ✅ Работает!
         colorize=True,
         format="<green>{time:HH:mm:ss}</green> "
-               "| <level>{level: <8}</level> "
-               "| <cyan>{name}</cyan>:<cyan>{function}"
-               "</cyan>:<cyan>{line}</cyan> "
-               "- <level>{message}</level>",
+        "| <level>{level: <8}</level> "
+        "| <cyan>{name}</cyan>:<cyan>{function}"
+        "</cyan>:<cyan>{line}</cyan> "
+        "- <level>{message}</level>",
         level="DEBUG" if os.getenv("DEBUG", "0") == "1" else "INFO",
     )
 
