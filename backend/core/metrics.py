@@ -197,74 +197,6 @@ def analyze_docstrings(code: str) -> Dict[str, float]:
         logger.warning(f"🔴 Docstring: ошибка - {e}")
         return {"score": 0.0, "docs": 0, "funcs": 0, "weight": 1.5}
 
-
-def analyze_coverage(code_dir: str = ".") -> Dict[str, float]:
-    """
-    Метрика 4: Покрытие тестами из .coverage файла (ВЕС: 2.0).
-
-    Предусловие: перед запуском должен быть выполнен
-        coverage run -m pytest
-    или аналогичный сценарий, создающий .coverage.
-
-    Алгоритм:
-        1. Проверяет наличие .coverage в code_dir.
-        2. Запускает: coverage report --format=total.
-        3. Парсит строку "TOTAL ... 85.00%".
-        4. score = min(10, percent / 10).
-
-    Args:
-        code_dir: директория с .coverage.
-
-    Returns:
-        Dict:
-            - score: оценка 0–10.
-            - percent: процент покрытия.
-            - weight: 2.0.
-
-    Логи:
-        🧪 Покрытие: 85.0% → 8.5/10.
-        🟡 Покрытие: .coverage файл не найден.
-    """
-    try:
-        coverage_file = Path(code_dir) / ".coverage"
-        test_files = list(Path(code_dir).glob("test_*.py")) + list(
-            Path(code_dir).glob("*_test.py")
-        )
-
-        if not coverage_file.exists():
-            logger.warning(
-                f"🟡 Покрытие: .coverage файл не найден ({len(test_files)} тестов)"
-            )
-            return {"score": 0.0, "percent": 0.0, "weight": 2.0}
-
-        result = subprocess.run(
-            ["coverage", "report", "--format=total", "--precision=2"],
-            cwd=code_dir,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-
-        if result.returncode == 0:
-            lines = result.stdout.strip().split("\n")
-            total_line = [line for line in lines if line.startswith("TOTAL")]
-            if total_line:
-                parts = total_line[0].split()
-                percent = float(parts[-1].rstrip("%"))
-                score = min(10.0, percent / 10.0)
-                logger.info(f"🧪 Покрытие: {percent:.1f}% → {score:.1f}/10")
-                return {"score": score, "percent": percent, "weight": 2.0}
-
-        logger.warning("🟡 Покрытие: отчет не найден")
-        return {"score": 0.0, "percent": 0.0, "weight": 2.0}
-    except FileNotFoundError:
-        logger.error("🔴 Покрытие: coverage не найден")
-        return {"score": 0.0, "percent": 0.0, "weight": 2.0}
-    except Exception as e:
-        logger.warning(f"🔴 Покрытие: ошибка - {e}")
-        return {"score": 0.0, "percent": 0.0, "weight": 2.0}
-
-
 def analyze_duplicates(code: str) -> Dict[str, float]:
     """
     Метрика 5: Дубликаты (3+ одинаковые строки подряд) (ВЕС: 1.0).
@@ -334,37 +266,83 @@ def analyze_readability(code: str) -> Dict[str, float]:
         "weight": 0.5,
     }
 
-
-def analyze_all(code: str, code_dir: str = ".") -> Dict[str, Any]:
+def analyze_coverage(code_dir: str = ".") -> Dict[str, float]:
     """
-    ГЛАВНАЯ ФУНКЦИЯ: все 6 метрик → взвешенная итоговая оценка.
+    Метрика 4: Покрытие тестами из .coverage файла (ВЕС: 2.0).
 
-    Порядок метрик:
-        1. PEP8 (3.0)
-        2. Complexity (2.0)
-        3. Docstrings (1.5)
-        4. Coverage (2.0)
-        5. Duplicates (1.0)
-        6. Readability (1.5)
-        --------------------------------
-             ИТОГО ВЕС = 10.0 ✅
+    Предусловие: перед вызовом этой функции в code_dir должен быть
+    выполнен запуск тестов под coverage, например:
+        coverage run -m pytest
 
-    Формула:
-        total_score = Σ(weight_i × score_i)
-        final_score = round(total_score / 10.0, 2)
+    Алгоритм:
+        1. Проверяет наличие .coverage в code_dir.
+        2. coverage report --format=total --precision=2.
+        3. Парсит строку "TOTAL ... 85.00%".
+        4. score = min(10, percent / 10).
 
     Args:
-        code: Python код для анализа.
-        code_dir: директория с .coverage файлом.
+        code_dir: директория с .coverage.
 
     Returns:
         Dict:
-            - final_score: итоговая оценка 0–10.
-            - metrics: список всех 6 метрик.
-            - total_metrics: 6.
+            - score: оценка 0-10.
+            - percent: % покрытия.
+            - weight: 2.0.
 
     Логи:
-        🎯 Финальная оценка: 8.47/10 (вес=10.0).
+        🧪 Покрытие: 85.0% → 8.5/10
+        🟡 Покрытие: .coverage файл не найден
+    """
+    try:
+        coverage_file = Path(code_dir) / ".coverage"
+
+        if not coverage_file.exists():
+            logger.warning("🟡 Покрытие: .coverage файл не найден")
+            return {"score": 0.0, "percent": 0.0, "weight": 2.0}
+
+        result = subprocess.run(
+            ["coverage", "report", "--format=total", "--precision=2"],
+            cwd=code_dir,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+        if result.returncode == 0:
+            lines = result.stdout.strip().split("\n")
+            total_line = [line for line in lines if line.startswith("TOTAL")]
+            if total_line:
+                parts = total_line[0].split()
+                percent = float(parts[-1].rstrip("%"))
+                score = min(10.0, percent / 10.0)
+                logger.info(f"🧪 Покрытие: {percent:.1f}% → {score:.1f}/10")
+                return {"score": score, "percent": percent, "weight": 2.0}
+
+        logger.warning("🟡 Покрытие: отчет не найден")
+        return {"score": 0.0, "percent": 0.0, "weight": 2.0}
+    except FileNotFoundError:
+        logger.error("🔴 Покрытие: coverage не найден")
+        return {"score": 0.0, "percent": 0.0, "weight": 2.0}
+    except Exception as e:
+        logger.warning(f"🔴 Покрытие: ошибка - {e}")
+        return {"score": 0.0, "percent": 0.0, "weight": 2.0}
+
+
+def analyze_all(code: str, code_dir: str = ".") -> Dict[str, Any]:
+    """
+    ГЛАВНАЯ ФУНКЦИЯ: Все 6 метрик → взвешенная итоговая оценка.
+
+    Порядок метрик:
+        1. PEP8
+        2. Complexity
+        3. Docstrings
+        4. Coverage
+        5. Duplicates
+        6. Readability
+
+    Формула:
+        total_score = Σ(weight_i × score_i)
+        final_score = round(total_score / Σ(weight_i), 2)
     """
     metrics = [
         analyze_pep8(code),
