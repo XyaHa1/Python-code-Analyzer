@@ -1,11 +1,11 @@
-name: 🔒 Security Scan (GitVerse)
+name: 🔒 Security Scan (GitVerse Fixed)
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
   schedule:
-    - cron: '0 0 * * 0'  # воскресенье
+    - cron: '0 0 * * 0'
 
 jobs:
   security:
@@ -27,27 +27,27 @@ jobs:
             -ll --exclude venv/ \
             --skip B101,B308
 
-      - name: 📊 Safety (pip зависимости)
+      - name: 📊 Safety (pip зависимости) — ФИКС
         run: |
           pip install safety
-          safety check --full-report -o safety-report.json
+          safety check --json > safety-report.json
 
       - name: 🔑 Detect Secrets
         run: |
-          pip install detect-secrets
+          pip install detect-secrets[hooks]
           detect-secrets scan > secrets-report.json
 
       - name: 📋 Резюме
         run: |
           echo "## 🔒 Security Results:"
-          echo "Bandit: $(jq '.results | length' security-report.json) issues"
-          echo "Safety: $(grep -c 'vulnerabilities' safety-report.json || echo 0)"
-          echo "Secrets: $(grep -c 'found' secrets-report.json || echo 0)"
+          echo "🔍 Bandit: $(jq '.results | length' security-report.json 2>/dev/null || echo 0) issues"
+          echo "📦 Safety: $(grep -c '"vulnerabilities"' safety-report.json 2>/dev/null || echo 0)"
+          echo "🔑 Secrets: $(grep -c 'secret' secrets-report.json 2>/dev/null || echo 0)"
 
       - name: 💾 Отчёты
         uses: actions/upload-artifact@v4
         with:
-          name: security-reports-${{ gitverse.run_id }}
+          name: security-reports-${{ github.run_id }}
           path: |
             *-report.json
           retention-days: 30
