@@ -17,11 +17,19 @@ jobs:
 
       - name: 📦 ZIP папки студента
         run: |
-          STUDENT_FOLDER="${{ gitverse.ref_name }}"
-          STUDENT_NAME="${{ gitverse.actor }}"
-          echo "👤 $STUDENT_NAME → 📁 $STUDENT_FOLDER"
+          # БЕРЁМ ТОЛЬКО ИМЯ папки (без students/)
+          STUDENT_FOLDER=$(basename "${{ github.ref_name }}")  # students/artem → artem
+          STUDENT_NAME="${{ github.actor }}"
+
+          echo "👤 $STUDENT_NAME → 📁 classroom/students/$STUDENT_FOLDER"
+
+          # Проверяем, существует ли папка
+          ls -la classroom/students/ || mkdir -p classroom/students/
+          ls -la "classroom/students/$STUDENT_FOLDER" || echo "❌ Папка не найдена!"
+
           cd classroom/students/
           zip -r ../../student-homework.zip "$STUDENT_FOLDER"
+          ls -la ../../student-homework.zip
 
       - name: 🚀 POST на API
         run: |
