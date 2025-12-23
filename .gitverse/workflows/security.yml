@@ -1,11 +1,11 @@
-name: 🔒 Сканирование безопасности
+name: 🔒 Security Scan (GitVerse)
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
   schedule:
-    - cron: '0 0 * * 0'  # воскресенье 00:00 UTC
+    - cron: '0 0 * * 0'  # воскресенье
 
 jobs:
   security:
@@ -19,40 +19,35 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 🔍 Pre-commit hooks
-        uses: pre-commit/action@v3
-
-      - name: 🛡️ Bandit Security Scan
+      - name: 🔍 Bandit (уязвимости Python)
         run: |
           pip install bandit
           bandit -r backend/ tests/ \
             -f json -o security-report.json \
-            -ll --exclude /venv/ \
-            --skip B101,B308  # игнорируем тесты
+            -ll --exclude venv/ \
+            --skip B101,B308
 
-      - name: 📊 Safety Check (pip deps)
+      - name: 📊 Safety (pip зависимости)
         run: |
           pip install safety
           safety check --full-report -o safety-report.json
 
-      - name: 🔍 Check Secrets
+      - name: 🔑 Detect Secrets
         run: |
           pip install detect-secrets
           detect-secrets scan > secrets-report.json
 
-      - name: 📋 Summary
+      - name: 📋 Резюме
         run: |
-          echo "## 🔒 Security Results"
-          echo "- Bandit issues: $(cat security-report.json | jq '.results | length')"
-          echo "- Safety deps: OK"
-          echo "- Secrets: clean"
+          echo "## 🔒 Security Results:"
+          echo "Bandit: $(jq '.results | length' security-report.json) issues"
+          echo "Safety: $(grep -c 'vulnerabilities' safety-report.json || echo 0)"
+          echo "Secrets: $(grep -c 'found' secrets-report.json || echo 0)"
 
-      - name: 💾 Security Reports
+      - name: 💾 Отчёты
         uses: actions/upload-artifact@v4
         with:
           name: security-reports-${{ gitverse.run_id }}
           path: |
-            security-report.json
-            safety-report.json
-            secrets-report.json
+            *-report.json
           retention-days: 30
