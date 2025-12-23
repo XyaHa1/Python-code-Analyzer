@@ -17,10 +17,14 @@ jobs:
 
       - name: 📦 ZIP папки студента
         run: |
-          STUDENT_FOLDER="${{ gitverse.ref_name }}"
+          STUDENT_FOLDER=$(basename "${{ gitverse.ref_name }}")  # ✅ students/XyaHa1-dz1 → XyaHa1-dz1
           STUDENT_NAME="${{ gitverse.actor }}"
-          echo "👤 $STUDENT_NAME → 📁 $STUDENT_FOLDER"
+          echo "👤 $STUDENT_NAME → 📁 classroom/students/$STUDENT_FOLDER"
+          
+          ls -la classroom/students/ || mkdir -p classroom/students/
+          
           cd classroom/students/
+          ls -la "$STUDENT_FOLDER"  # проверка
           zip -r ../../student-homework.zip "$STUDENT_FOLDER"
 
       - name: 🚀 POST на API
@@ -31,7 +35,7 @@ jobs:
             -F "student=${{ gitverse.actor }}" \
             -o report.json
 
-      - name: 💾 Artifact + Commit
+      - name: 💾 Artifact
         uses: actions/upload-artifact@v4
         with:
           name: 🎯 ${{ gitverse.actor }}-${{ gitverse.ref_name }}
