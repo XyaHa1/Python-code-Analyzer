@@ -1,0 +1,72 @@
+name: 🧪 ТЕСТ Анализ ДЗ студентов
+on:
+  push:
+    branches: [ students/* ]
+  pull_request:
+    branches: [ students/* ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        name: 📥 Клонируем репозиторий
+
+      - name: 🐍 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 📦 ZIP папки студента
+        run: |
+          STUDENT_FOLDER=$(basename "${{ github.ref_name }}")
+          STUDENT_NAME="${{ github.actor }}"
+          
+          echo "👤 $STUDENT_NAME → 📁 classroom/students/$STUDENT_FOLDER"
+          
+          # Создаём папку если нет
+          mkdir -p classroom/students/"$STUDENT_FOLDER"
+          
+          # Проверяем содержимое
+          echo "=== ЛС classroom/students/ ==="
+          ls -la classroom/students/
+          
+          echo "=== ЛС папки студента ==="
+          ls -la classroom/students/"$STUDENT_FOLDER"/ || echo "Пустая папка"
+          
+          cd classroom/students/
+          zip -r ../../student-homework.zip "$STUDENT_FOLDER"
+          
+          echo "=== СОДЕРЖИМО ZIP ==="
+          unzip -l ../../student-homework.zip
+
+      - name: ✅ СИМУЛЯЦИЯ API ответа
+        run: |
+          echo '{
+            "success": true,
+            "data": {
+              "final_score": 8.5,
+              "pep8_score": 9.2,
+              "student": "${{ github.actor }}",
+              "dz": "${{ github.ref_name }}"
+            },
+            "report_id": "test-${{ github.run_id }}"
+          }' > report.json
+          cat report.json
+
+      - name: 💾 Артефакты (ZIP + JSON)
+        uses: actions/upload-artifact@v4
+        with:
+          name: 🎯 ${{ github.actor }}-${{ github.ref_name }}
+          path: |
+            student-homework.zip
+            report.json
+          retention-days: 7
+
+      - name: 📋 Резюме
+        run: |
+          echo "✅ ТЕСТ ПРОШЁЛ!"
+          echo "📦 ZIP: $(ls -lh student-homework.zip)"
+          echo "👤 Студент: ${{ github.actor }}"
+          echo "📁 Ветка: ${{ github.ref_name }}"
+          echo "🔗 Артефакт: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
