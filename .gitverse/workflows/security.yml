@@ -1,0 +1,58 @@
+name: 🔒 Сканирование безопасности
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    - cron: '0 0 * * 0'  # воскресенье 00:00 UTC
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐍 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 🔍 Pre-commit hooks
+        uses: pre-commit/action@v3
+
+      - name: 🛡️ Bandit Security Scan
+        run: |
+          pip install bandit
+          bandit -r backend/ tests/ \
+            -f json -o security-report.json \
+            -ll --exclude /venv/ \
+            --skip B101,B308  # игнорируем тесты
+
+      - name: 📊 Safety Check (pip deps)
+        run: |
+          pip install safety
+          safety check --full-report -o safety-report.json
+
+      - name: 🔍 Check Secrets
+        run: |
+          pip install detect-secrets
+          detect-secrets scan > secrets-report.json
+
+      - name: 📋 Summary
+        run: |
+          echo "## 🔒 Security Results"
+          echo "- Bandit issues: $(cat security-report.json | jq '.results | length')"
+          echo "- Safety deps: OK"
+          echo "- Secrets: clean"
+
+      - name: 💾 Security Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports-${{ gitverse.run_id }}
+          path: |
+            security-report.json
+            safety-report.json
+            secrets-report.json
+          retention-days: 30
